@@ -3,7 +3,7 @@
 Salve a planilha do Excel como "CSV (separado por ponto e vírgula)".
 
   python -m src.services.importacao_service produtos produtos.csv
-     colunas: nome;preco;estoque;estoque_minimo
+     colunas: nome;preco;estoque;estoque_minimo  (opcionais: codigo_barras;marca)
 
   python -m src.services.importacao_service clientes clientes.csv
      colunas: nome;telefone;limite_fiado;saldo_devedor
@@ -35,7 +35,9 @@ def importar_produtos(linhas):
     for r in linhas:
         produto_repository.salvar(Produto(
             None, r["nome"].strip(), _dec(r["preco"]),
-            int(r.get("estoque") or 0), int(r.get("estoque_minimo") or 0)))
+            int(r.get("estoque") or 0), int(r.get("estoque_minimo") or 0),
+            codigo_barras=(r.get("codigo_barras") or "").strip() or None,
+            marca=(r.get("marca") or "").strip() or None))
 
 
 def importar_clientes(linhas):

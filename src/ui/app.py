@@ -58,9 +58,9 @@ class ItemMenu(tk.Frame):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Mercado — Estoque e Fiado")
+        self.title("Mercadinho Vaz — CAIXA REGISTRADORA")
         self.geometry("1180x720")
-        self.minsize(1000, 640)
+        self.minsize(1100, 660)
         tema.aplicar(self)
         self._icone = self._carregar_imagem("icone.png")
         if self._icone:
@@ -90,9 +90,9 @@ class App(tk.Tk):
             tk.Label(marca, image=self._logo, bg=COR["lateral"]).pack(side="left")
         textos = tk.Frame(marca, bg=COR["lateral"])
         textos.pack(side="left", padx=10)
-        tk.Label(textos, text="Mercado", bg=COR["lateral"], fg="white",
-                 font=fonte(15, True)).pack(anchor="w")
-        tk.Label(textos, text="Estoque e Fiado", bg=COR["lateral"], fg="#86EFAC",
+        tk.Label(textos, text="Mercadinho Vaz", bg=COR["lateral"], fg="white",
+                 font=fonte(10, True)).pack(anchor="w")
+        tk.Label(textos, text="Caixa Registradora", bg=COR["lateral"], fg="#FACC15",
                  font=fonte(9)).pack(anchor="w")
 
         self.menu = tk.Frame(lateral, bg=COR["lateral"])
@@ -166,6 +166,7 @@ def main():
             pass
     try:
         conexao.testar()
+        conexao.migrar()   # acrescenta colunas novas, se o banco for antigo
     except conexao.ErroNegocio as e:
         raiz = tk.Tk()
         raiz.withdraw()

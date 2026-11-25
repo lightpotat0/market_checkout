@@ -1,100 +1,120 @@
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
-from src.models.produto import Produto
 from src.repositories import produto_repository
+from src.services import foto_service
 from src.services.formatacao import moeda
-from src.services.validacao import ler_decimal, ler_inteiro
 from src.ui.componentes import Aba, criar_tree, inserir, limpar, seguro
+from src.ui.dialogo_produto import DialogoProduto
+from src.ui.painel_produto import PainelProduto
 
 
 class ProdutosAba(Aba):
+    """Lista de produtos à esquerda; foto e detalhes do selecionado à direita."""
+
     def __init__(self, mestre):
         super().__init__(mestre)
         self.id_atual = None
         self.dados = {}
-        self.v_nome, self.v_preco = tk.StringVar(), tk.StringVar()
-        self.v_estoque, self.v_min = tk.StringVar(), tk.StringVar()
         self.v_busca = tk.StringVar()
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(0, weight=1)
 
-        form = ttk.LabelFrame(self, text="  Cadastro de produto  ", padding=12)
-        form.pack(fill="x")
-        campos = [("Nome", self.v_nome, 32), ("Preço (R$)", self.v_preco, 10),
-                  ("Estoque", self.v_estoque, 8),
-                  ("Estoque mínimo", self.v_min, 8)]
-        for i, (rotulo, var, larg) in enumerate(campos):
-            ttk.Label(form, text=rotulo, style="Suave.TLabel").grid(
-                row=0, column=i, sticky="w", padx=4)
-            ttk.Entry(form, textvariable=var, width=larg).grid(
-                row=1, column=i, padx=4, pady=(2, 0))
-        botoes = ttk.Frame(form)
-        botoes.grid(row=2, column=0, columnspan=4, sticky="w", pady=(12, 0))
-        ttk.Button(botoes, text="Salvar", style="Primario.TButton",
-                   command=self.salvar).pack(side="left", padx=(4, 6))
-        ttk.Button(botoes, text="Novo", command=self.novo).pack(side="left", padx=6)
-        ttk.Button(botoes, text="Excluir", style="Perigo.TButton",
-                   command=self.excluir).pack(side="left", padx=6)
-
-        busca = ttk.Frame(self)
-        busca.pack(fill="x", pady=(16, 6))
-        ttk.Label(busca, text="Buscar:", style="Suave.TLabel").pack(side="left")
-        e = ttk.Entry(busca, textvariable=self.v_busca, width=32)
+        esquerda = ttk.Frame(self)
+        esquerda.grid(row=0, column=0, sticky="nsew")
+        barra = ttk.Frame(esquerda)
+        barra.pack(fill="x", pady=(0, 10))
+        ttk.Label(barra, text="Buscar:", style="Suave.TLabel").pack(side="left")
+        e = ttk.Entry(barra, textvariable=self.v_busca, width=30)
         e.pack(side="left", padx=8)
         e.bind("<KeyRelease>", lambda ev: self.atualizar())
+        ttk.Label(barra, text="nome, marca ou código de barras",
+                  style="Suave.TLabel").pack(side="left")
+        ttk.Button(barra, text="+  Novo produto", style="Primario.TButton",
+                   command=self.novo).pack(side="right")
 
-        quadro, self.tree = criar_tree(self, [
-            ("id", "Cód.", 60, "center"), ("nome", "Produto", 300, "w"),
-            ("preco", "Preço", 100, "e"), ("estoque", "Estoque", 90, "center"),
-            ("min", "Mínimo", 90, "center")])
+        quadro, self.tree = criar_tree(esquerda, [
+            ("codigo", "Código de barras", 120, "w"), ("nome", "Produto", 200, "w"),
+            ("preco", "Preço", 80, "e"), ("estoque", "Estoque", 70, "center")],
+            altura=16)
         quadro.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self.selecionar)
+        self.tree.bind("<Double-1>", lambda ev: self.editar())
+
+        self.painel = PainelProduto(self, self.editar, self.trocar_foto, self.excluir)
+        self.painel.grid(row=0, column=1, sticky="ns", padx=(16, 0))
 
     @seguro
-    def atualizar(self):
+    def atualizar(self, manter=None):
+        alvo = manter or self.id_atual
         limpar(self.tree)
         self.dados = {}
         for p in produto_repository.listar(self.v_busca.get().strip()):
             iid = str(p.id)
             self.dados[iid] = p
-            inserir(self.tree, (p.id, p.nome, moeda(p.preco), p.estoque,
-                                p.estoque_minimo), iid=iid, alerta=p.estoque_baixo)
-
-    def novo(self):
-        self.id_atual = None
-        for v in (self.v_nome, self.v_preco, self.v_estoque, self.v_min):
-            v.set("")
-        self.tree.selection_remove(self.tree.selection())
+            inserir(self.tree, (p.codigo_barras or "—", p.nome, moeda(p.preco),
+                                p.estoque), iid=iid, alerta=p.estoque_baixo)
+        if alvo in self.dados:
+            self.id_atual = alvo
+            self.tree.selection_set(alvo)
+            self.tree.see(alvo)
+            self.painel.mostrar(self.dados[alvo])
+        else:
+            self.id_atual = None
+            self.painel.mostrar(None)
 
     def selecionar(self, _ev=None):
         sel = self.tree.selection()
         if not sel:
             return
-        p = self.dados[sel[0]]
-        self.id_atual = p.id
-        self.v_nome.set(p.nome)
-        self.v_preco.set(str(p.preco).replace(".", ","))
-        self.v_estoque.set(str(p.estoque))
-        self.v_min.set(str(p.estoque_minimo))
+        self.id_atual = sel[0]
+        self.painel.mostrar(self.dados[sel[0]])
+
+    def _atual(self):
+        if self.id_atual not in self.dados:
+            raise ValueError("Selecione um produto na lista.")
+        return self.dados[self.id_atual]
+
+    def novo(self):
+        DialogoProduto(self, None, self._depois_de_salvar)
 
     @seguro
-    def salvar(self):
-        nome = self.v_nome.get().strip()
-        if not nome:
-            raise ValueError("Informe o nome do produto.")
-        produto = Produto(
-            self.id_atual, nome,
-            ler_decimal(self.v_preco.get(), "Preço"),
-            ler_inteiro(self.v_estoque.get() or "0", "Estoque"),
-            ler_inteiro(self.v_min.get() or "0", "Estoque mínimo"))
-        produto_repository.salvar(produto)
-        self.novo()
+    def editar(self):
+        DialogoProduto(self, self._atual(), self._depois_de_salvar)
+
+    def _depois_de_salvar(self, nome):
+        """Atualiza a lista e seleciona o produto que acabou de ser salvo."""
+        self.v_busca.set("")
+        self.id_atual = None
         self.atualizar()
+        for iid, p in self.dados.items():
+            if p.nome == nome:
+                self.atualizar(manter=iid)
+                break
+
+    @seguro
+    def trocar_foto(self):
+        p = self._atual()
+        caminho = filedialog.askopenfilename(
+            parent=self, title="Escolher foto do produto",
+            filetypes=[("Imagens", "*.png *.jpg *.jpeg *.gif *.bmp *.webp"),
+                       ("Todos os arquivos", "*.*")])
+        if not caminho:
+            return
+        nova = foto_service.salvar(caminho, p.codigo_barras or p.nome)
+        try:
+            produto_repository.atualizar_foto(p.id, nova)
+        except Exception:
+            foto_service.remover(nova)
+            raise
+        foto_service.remover(p.foto)
+        self.atualizar(manter=self.id_atual)
 
     @seguro
     def excluir(self):
-        if self.id_atual is None:
-            raise ValueError("Selecione um produto na lista.")
-        if messagebox.askyesno("Excluir", "Excluir este produto?"):
-            produto_repository.excluir(self.id_atual)
-            self.novo()
+        p = self._atual()
+        if messagebox.askyesno("Excluir", f'Excluir o produto "{p.nome}"?'):
+            produto_repository.excluir(p.id)
+            foto_service.remover(p.foto)
+            self.id_atual = None
             self.atualizar()

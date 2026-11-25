@@ -13,7 +13,10 @@ USE mercado;
 
 CREATE TABLE IF NOT EXISTS produtos (
   id             INT AUTO_INCREMENT PRIMARY KEY,
+  codigo_barras  VARCHAR(20)   NULL UNIQUE,   -- EAN/GTIN lido pelo leitor
   nome           VARCHAR(100)  NOT NULL UNIQUE,
+  marca          VARCHAR(100)  NULL,
+  foto           VARCHAR(255)  NULL,          -- nome do arquivo na pasta fotos/
   preco          DECIMAL(10,2) NOT NULL CHECK (preco >= 0),
   estoque        INT           NOT NULL DEFAULT 0 CHECK (estoque >= 0),
   estoque_minimo INT           NOT NULL DEFAULT 0 CHECK (estoque_minimo >= 0)

@@ -88,3 +88,26 @@ def executar(sql, params=()):
 def testar():
     consultar("SELECT 1 AS ok")
     consultar("SELECT COUNT(*) AS n FROM produtos")
+
+
+# Colunas acrescentadas depois da primeira versão do banco.
+_COLUNAS_NOVAS = {
+    "codigo_barras": "ALTER TABLE produtos "
+                     "ADD COLUMN codigo_barras VARCHAR(20) NULL UNIQUE AFTER id",
+    "marca": "ALTER TABLE produtos ADD COLUMN marca VARCHAR(100) NULL",
+    "foto": "ALTER TABLE produtos ADD COLUMN foto VARCHAR(255) NULL",
+}
+
+
+def migrar():
+    """Atualiza um banco criado numa versão antiga (idempotente).
+
+    Só acrescenta o que falta; nunca apaga nem altera dados existentes.
+    """
+    existentes = {r["coluna"] for r in consultar(
+        "SELECT COLUMN_NAME AS coluna FROM information_schema.COLUMNS "
+        "WHERE TABLE_SCHEMA = %s AND TABLE_NAME = 'produtos'",
+        (configuracao()["database"],))}
+    for coluna, sql in _COLUNAS_NOVAS.items():
+        if coluna not in existentes:
+            executar(sql)
