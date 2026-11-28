@@ -47,6 +47,7 @@ No PyCharm: abra a pasta do projeto, escolha o interpretador (a `.venv`), rode `
 
 ## Telas
 
+Venda · Produtos · Estoque · Clientes · Contas (fiado) · Relatórios (estoque baixo, devedores, total vendido; exporta CSV).
 Início (painel com vendas de hoje/mês, total a receber e estoque baixo) · Venda · Produtos · Estoque · Clientes · Contas (fiado) · Relatórios (estoque baixo, devedores, total vendido; exporta CSV).
 
 ## Visual
