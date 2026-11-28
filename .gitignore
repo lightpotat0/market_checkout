@@ -1,6 +1,7 @@
-.idea/
-.venv/
 venv/
 __pycache__/
-backups/
 *.pyc
+.env
+*.log
+dist/
+build/

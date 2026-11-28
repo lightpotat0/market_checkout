@@ -48,6 +48,13 @@ No PyCharm: abra a pasta do projeto, escolha o interpretador (a `.venv`), rode `
 ## Telas
 
 Venda · Produtos · Estoque · Clientes · Contas (fiado) · Relatórios (estoque baixo, devedores, total vendido; exporta CSV).
+Início (painel com vendas de hoje/mês, total a receber e estoque baixo) · Venda · Produtos · Estoque · Clientes · Contas (fiado) · Relatórios (estoque baixo, devedores, total vendido; exporta CSV).
+
+## Visual
+
+- Barra lateral escura com navegação, painel inicial e tabelas listradas.
+- Cores e fontes ficam em `src/ui/tema.py` (dicionário `COR`): mude `primaria` e `lateral` para trocar a cor do sistema.
+- Ícone do programa em `src/ui/assets/icone.png` (janela e barra de tarefas) e `icone.ico` (para atalho na área de trabalho: botão direito no atalho > Propriedades > Alterar ícone). Para usar outro ícone, substitua o `icone.png` por uma imagem quadrada.
 
 ## Passando os dados antigos
 
