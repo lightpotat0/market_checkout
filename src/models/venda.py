@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -7,7 +8,7 @@ class ItemVenda:
     produto_id: int
     nome: str
     preco: Decimal
-    quantidade: int
+    quantidade: Decimal
 
     @property
     def subtotal(self) -> Decimal:
@@ -17,9 +18,12 @@ class ItemVenda:
 @dataclass
 class Venda:
     cliente_id: int | None
-    forma_pagamento: str          # "avista" ou "fiado"
+    forma_pagamento: str
     itens: list[ItemVenda] = field(default_factory=list)
 
     @property
     def total(self) -> Decimal:
-        return sum((i.subtotal for i in self.itens), Decimal("0"))
+        return sum(
+            (i.subtotal for i in self.itens),
+            Decimal("0")
+        )
