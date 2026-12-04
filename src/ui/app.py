@@ -16,6 +16,8 @@ from src.ui.aba_produtos import ProdutosAba
 from src.ui.aba_relatorios import RelatoriosAba
 from src.ui.aba_venda import VendaAba
 from src.ui.tema import COR, fonte
+from src.ui.aba_compras import ComprasAba
+from src.ui.aba_distribuidoras import DistribuidorasAba
 
 PASTA_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
@@ -126,6 +128,8 @@ class App(tk.Tk):
             ("Venda", "Registrar uma venda", VendaAba),
             ("Produtos", "Cadastro de produtos", ProdutosAba),
             ("Estoque", "Consulta de estoque", EstoqueAba),
+            ("Compras", "Registrar compras de distribuidoras", ComprasAba),
+            ("Distribuidoras", "Cadastro de fornecedores", DistribuidorasAba),
             ("Clientes", "Cadastro de clientes", ClientesAba),
             ("Contas (fiado)", "Contas dos clientes", ContasAba),
             ("Relatórios", "Relatórios do mercado", RelatoriosAba),

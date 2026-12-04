@@ -1,3 +1,4 @@
+
 import re
 from decimal import Decimal, InvalidOperation
 
@@ -18,6 +19,11 @@ def ler_decimal(txt, campo):
     return v
 
 
+def ler_quantidade(txt, campo):
+    """Aceita quantidades inteiras ou decimais."""
+    return ler_decimal(txt, campo)
+
+
 def ler_inteiro(txt, campo):
     try:
         v = int(txt.strip())
@@ -29,10 +35,12 @@ def ler_inteiro(txt, campo):
 
 
 def ler_codigo_barras(txt):
-    """Código de barras (EAN/UPC): só números, de 6 a 14 dígitos. Vazio é aceito."""
+    """Código de barras opcional: só números, de 6 a 14 dígitos."""
     t = (txt or "").strip()
     if not t:
         return ""
     if not re.fullmatch(r"[0-9]{6,14}", t):
-        raise ValueError("O código de barras deve ter só números (de 6 a 14 dígitos).")
+        raise ValueError(
+            "O código de barras deve ter só números (de 6 a 14 dígitos)."
+        )
     return t
